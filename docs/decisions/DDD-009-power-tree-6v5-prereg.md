@@ -63,6 +63,25 @@ Load budget on PRE_6V5: 3.3 V ≤ 0.6 A peak (ESP32 Wi-Fi TX) + 5 V rails ≈ 0.
 | CAN_5V | TPS7B4253, FB = OUT | TJA1051-class CAN, BAT54S clamp rail, 470 Ω bleeder |
 | 3V3 | **LM1117-Q1, DPAK** | (6.5 − 3.3) V × 150 mA avg ≈ 0.5 W → +34 °C at 67 °C/W (SOT-223: +48 °C at 95 °C/W). Wi-Fi peaks last ms, so thermal mass covers them. DPAK preferred under the hood |
 
+### TPS7B4253 thermal margin (85 °C ambient)
+
+Basis: VIN 6.6 V worst case (6.5 V + 1.5 %), VOUT 5.0 V → 1.6 V across the part. θJA 42.6–45.9 °C/W (datasheet, JEDEC board,
+HSOIC-8 / HTSSOP-20). Plan with 60–70 °C/W on the real 2-layer board. TJ max 150 °C, TSD 175 °C (15 °C hysteresis).
+
+| Load | P | TJ @ 46 °C/W | TJ @ 70 °C/W |
+|------|---|---|---|
+| 50 mA (SENS_5V estimate) | 80 mW | 89 °C | 91 °C |
+| 100 mA (CAN_5V estimate) | 160 mW | 92 °C | 96 °C |
+| 200 mA | 320 mW | 100 °C | 107 °C |
+| 300 mA (≈ I_lim min) | 480 mW | 107 °C | 119 °C |
+
+- The current limit binds before thermals do (I_lim 301 mA min / 450 typ / 520 max). Design rule: **≤ 200–250 mA continuous per tracker**
+  (dropout is specified at 200 mA: 320 mV typ / 520 mV max).
+- Estimated loads: SENS_5V ≈ 50 mA (3–4 sensors × ~10 mA + NTC pull-ups ~2 mA each). CAN_5V ≈ 85–100 mA (TJA1051 dominant
+  50–70 mA + 10.6 mA bleeder + clamp current).
+- Fault: off-board supply shorted to GND → up to 6.6 V × 0.52 A ≈ 3.4 W → thermal-shutdown cycling (by design). Give the PowerPAD
+  real copper and keep it away from the REF5050. A short to battery switches the tracker off (no dissipation).
+
 ## Cranking (PP-09) — what this tree does and doesn't do
 
 - The **LM5164 needs VIN ≥ 6 V** (TI: 6–100 V; runs at up to 99 % duty during dips). Below that, the whole tree drops out.
