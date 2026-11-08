@@ -11,6 +11,8 @@ protected rail `VBAT_P`, which feeds `PSU_5V`, the e-fuses, the HSS and the DRV8
 
 ## Key Decisions
 
+- [DDD-009 — Power tree: 6.5 V pre-regulator → REF5050 + TPS7B4253 trackers + LM1117-Q1 3.3 V](decisions/DDD-009-power-tree-6v5-prereg.md) — Decided (amends DDD-007)
+- [DDD-007 — 5.4 V pre-regulator: LM5164 buck](decisions/DDD-007-lm5164-5v4-buck.md) — Proposal, output changed to 6.5 V by DDD-009
 - [DDD-005 — 12 V supply protection concept (central input protection + DRV8874 VM)](decisions/DDD-005-12v-supply-protection.md) — Proposal
 - Related: [DDD-004 — DRV8874 current limit / bulk cap](decisions/DDD-004-drv8874-dac-vref-current-limit.md), [Motor Driver](Motor-Driver.md)
 - 5 V logic I/O ESD: PESD5V0S2BT per [DDD-002](decisions/DDD-002-turbospeed-input.md) (signal lines only, not power)

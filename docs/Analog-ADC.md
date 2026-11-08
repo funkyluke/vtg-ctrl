@@ -4,10 +4,26 @@
 
 ## Role
 
-Analog acquisition chain: an 8-channel LPF bank (`LPF.SchDoc`, repeated `LPF0..LPF7`)
-feeding the analog front-end / ADC, plus channel scaling and interface details.
+Analog acquisition chain: engine-sensor inputs (MAP, TPS, temperatures/NTC, VTG position)
+feeding two ADC128S052 SAR ADCs referenced to a 5.000 V REF5050, plus channel scaling and interface details.
 
-## LPF — ~200 Hz 3rd-Order Low-Pass (Locked Design)
+## Current design — passive universal channel ([DDD-008](decisions/DDD-008-passive-analog-input.md), Decided 2026-11-08)
+
+> The active LPF below (DDD-001) is **superseded**. `LPF.SchDoc` and `ADC.SchDoc` still show the
+> AD8552 Sallen-Key and the REF5040 / `REF4096` net and **disagree with this page** until updated in Altium.
+
+`connector → 10 nF (ESD) → 100 kΩ pull-down OR pull-up → 4.7 kΩ → BAT54S clamp (GND / CAN_5V tracker rail) → 1 kΩ → 330 nF → ADC pin`
+
+- fc ≈ 89 Hz (≈ 5.4 kΩ × 330 nF). The 330 nF cap supplies the SAR sample charge, so no buffer is needed.
+- No divider: 0–5 V sensors map directly onto the 5.000 V reference. Sensors on the TPS7B4253 trackers are ratiometric.
+- Pull direction per signal, chosen so an open wire reads in the *safe* direction (MAP: pull-up; TPS: pull-down).
+- NTC channels: + 2.49 kΩ pull-up to `SENS_5V`, optionally switchable via P-FET + TCA9535.
+- Firmware: 2 kHz per channel, 16-sample boxcar → 125 Hz, per-signal IIR (MAP/position ≈ 50 Hz, temps 1–5 Hz),
+  separate out-of-range-low/-high DTCs.
+- Full values, fault cases and kickback analysis: [DDD-008](decisions/DDD-008-passive-analog-input.md).
+  Power rails: [DDD-009](decisions/DDD-009-power-tree-6v5-prereg.md).
+
+## LPF — ~200 Hz 3rd-Order Low-Pass (superseded by DDD-008, kept for reference)
 
 ### Goal & constraints
 - **ADC input stage** (feeds the analog front-end's SAR ADC). Needs good suppression
@@ -88,6 +104,10 @@ for **impedance invariance**:
 - Keep the feedback cap and output cap close to the op-amp.
 
 ## Key Decisions
+
+- **Passive universal channel + oversampling replaces the active LPF**. See
+  [DDD-008](decisions/DDD-008-passive-analog-input.md) (Decided, 2026-11-08).
+- *Historical (DDD-001, superseded):*
 
 - **RC stage placed before the active stage** — for impedance invariance vs. the SAR
   ADC's time-varying track-and-hold input. No response cost (linear cascade). See

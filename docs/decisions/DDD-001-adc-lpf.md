@@ -1,7 +1,7 @@
 # DDD-001 — ADC LPF: values + RC-before-active topology
 
 - Date / authoring session: 2026-09-20, LPF simulation session
-- Status: Decided
+- Status: **Superseded** by [DDD-008](DDD-008-passive-analog-input.md) (2026-11-08)
 
 ## Change
 
