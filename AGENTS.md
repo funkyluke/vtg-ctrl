@@ -51,6 +51,17 @@ permission.
 The user's circuit knowledge (pins, nets, values) is authoritative; documents and
 MCP output are secondary and may be wrong.
 
+## 2b. Reading Altium files with altium-monkey
+
+When the user asks, read `.SchDoc` / `.PcbDoc` / `.PrjPcb` headlessly with
+`altium-monkey` (setup and scripts in `tools/altium-read/README.md`).
+
+- Always work on a **copy**; never call `save()` or any `add_*` / `set_*` method.
+- Cross-check schematic netlists against the PcbDoc pad nets.
+- Repeated-channel (Repeat sheet) connectivity is **unverified** (LPF channels came
+  out unconnected in the schematic export but connected on the PCB).
+- Output is evidence, not truth: the user's circuit knowledge still wins.
+
 ## 3. Design decisions go in `docs/decisions/`
 
 One file per real decision: `docs/decisions/DDD-NNN-<slug>.md` containing:
