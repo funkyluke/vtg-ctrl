@@ -119,6 +119,12 @@ The schematic uses **TPS7B4260QDDARQ1** (U14, U16, U18) for availability. Checke
 
 Result: the DDD-009 assumptions still hold. Tracking margin is the one that got tighter. ±6 mV on a 5.000 V sensor supply is ≈ 0.12 % (≈ 5 LSB at 12 bit) of ratiometric error between sensor supply and ADC reference.
 
+## Firmware note (2026-12-25)
+
+- INA226 U15 / U17: IN+ (pin 10) is on the connector side (`5VS1` / `5VS2`), IN− (pin 9) on the tracker side (`5V_S1` / `5V_S2`).
+  Kept that way for schematic clarity, so **sensor-supply current reads negative: invert the sign in firmware.**
+- Tracker FB is taken before the 0.1 Ω shunt: the connector sits ≈ I × 0.1 Ω below 5.000 V (≈ 5 mV at 50 mA).
+
 ## Backlinks
 
 - [Power & Protection](../Power-Protection.md)
