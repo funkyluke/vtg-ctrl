@@ -47,7 +47,7 @@ CrossRefPorts=3
 CrossRefCrossSheets=1
 CrossRefSheetEntries=0
 CrossRefFollowFromMainSettings=0
-CurrentVariant=Production
+CurrentVariant=VTG
 
 [Preferences]
 PrefsVaultGUID=
@@ -121,7 +121,7 @@ GenerateClassCluster=0
 DocumentUniqueId=CDNMWJWM
 
 [Document4]
-DocumentPath=AFR_Template.BomDoc
+DocumentPath=VTG-Ctrl.BomDoc
 AnnotationEnabled=1
 AnnotateStartValue=1
 AnnotationIndexControlEnabled=0
@@ -564,7 +564,7 @@ DocumentUniqueId=
 
 [ProjectVariant1]
 UniqueId=2f8a6b03-a7f6-4b4e-a944-1b96c6a5c3d7
-Description=Production
+Description=VTG
 OverwriteSchematicSymbol=0
 OverwritePCBFootprint=0
 AllowFabrication=0
@@ -573,6 +573,14 @@ VariationCount=3
 Variation1=Designator=L2|UniqueId=\KWRUVYZD\IPSTSUJY|Kind=1|AlternatePart=
 Variation2=Designator=P2|UniqueId=\TMPSKMVN\NDHJUCKZ|Kind=1|AlternatePart=
 Variation3=Designator=P1|UniqueId=\QWZTNUAH\FLBKFOXA|Kind=1|AlternatePart=
+ParamVariationCount=0
+
+[ProjectVariant2]
+UniqueId=dd7f5a04-0408-4788-ae14-9f6a986b1486
+Description=eTurbo
+AllowFabrication=0
+ParameterCount=0
+VariationCount=0
 ParamVariationCount=0
 
 [SearchPath1]
