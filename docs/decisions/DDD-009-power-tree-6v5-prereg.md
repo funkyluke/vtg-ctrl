@@ -49,7 +49,7 @@ and TI TPS65381 (≈ 6 V pre-reg) use the same arrangement.
 | RON (R24) | **40.2 kΩ 1 %** (schematic changed from 33.2 kΩ, 2026-12-25) | fSW = 6.5 × 2500 / 40.2 ≈ **404 kHz** (stays below the AM band). tON ≈ 1.15 µs @ 14 V, 0.41 µs @ 40 V |
 | L | **22 µH** (unchanged) | ΔIL ≈ 0.39 A @ 14 V, 0.51 A @ 22 V |
 | COUT | **2 × 22 µF 25 V X7R 1206** (unchanged) | check DC-bias derating at 6.5 V |
-| RA / CA / CB (Type 3 ripple injection) | **432 kΩ 1 % / 1 nF 50 V X7R / 100 pF C0G** (schematic, 2026-12-25, from the TI quickstart calculator at 6.5 V; was 249 kΩ here) | RA·CA = 432 µs. By the formula FB ripple ≈ (VIN − VOUT)·tON/(RA·CA): **≈ 7 mV @ 8 V, 20 mV @ 14 V, 27 mV @ 22 V**. The 249 kΩ value targeted ≥ 12 mV at 8 V; the calculator's own criterion accepts 432 kΩ. Verify light-load / low-VIN stability on the bench |
+| RA / CA / CB (Type 3 ripple injection) | **274 kΩ 1 % / 1 nF 50 V X7R / 100 pF C0G** (2026-12-25; same value as R23. TI calculator gave 432 kΩ but sizes at nominal VIN) | RA·CA = 274 µs. FB ripple ≈ (VIN − VOUT)·tON/(RA·CA): **≈ 11 mV @ 8 V, 32 mV @ 14 V, 42 mV @ 22 V** (target ≥ 12 mV at min VIN; 11 mV accepted). CA ≥ 10/(fSW·RFB1∥RFB2) = 304 pF ✓. CB ≥ 75 µs/(3·RFB1) = 57 pF ✓. Bench check: VIN 7–9 V at 0.2 A and 0.75 A, look for jitter |
 | EN/UVLO | RUV1 1 MΩ, **RUV2 274 kΩ** (schematic R23, kept 2026-12-25; was 301 kΩ here) | Assuming EN 1.5 V rising / 1.4 V falling: **on ≈ 7.0 V / off ≈ 6.5 V** |
 
 Load budget on PRE_6V5: 3.3 V ≤ 0.6 A peak (ESP32 Wi-Fi TX) + 5 V rails ≈ 0.1–0.15 A → ≈ 0.75 A peak, within 1 A.
