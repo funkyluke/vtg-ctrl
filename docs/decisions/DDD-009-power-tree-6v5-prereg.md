@@ -14,7 +14,7 @@ VBAT_P ─ LM5164 buck ─ PRE_6V5 (6.5 V)
                           ├─ REF5050 ─ 5.000 V: ADC128S052 VA (both) + TPS7B4253 ADJ pins
                           ├─ TPS7B4253 (tracks 5.000 V) ─ SENS_5V: off-board sensor supply, NTC pull-ups, R_PU
                           ├─ TPS7B4253 (tracks 5.000 V) ─ CAN_5V: TJA1051-class CAN + BAT54S clamp rail + 470 Ω bleeder
-                          └─ LM1117-Q1 (DPAK, 3.3 V fixed) ─ 3V3: ESP32-S3-WROOM-1, ADC VD, TCA9535, logic
+                          └─ LM1117-Q1 (DPAK, 3.3 V fixed) ─ 3V3: ESP32-S3-WROOM-1, ADC VD, PCA9538, logic
 ```
 
 This is the standard automotive ECU structure: a buck pre-regulator around 6 V, followed by LDOs for the MCU,
