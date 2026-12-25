@@ -38,10 +38,10 @@ band limiting moves into firmware (oversampling + digital filter).
 | Ref | Value | Notes |
 |-----|-------|-------|
 | C_ESD | **10 nF 50 V X7R** 0603, at the connector | ESD (ISO 10605) / BCI bypass |
-| R_PD | **100 kΩ 1 %** to GND | Fit for signals where open-wire → low is the safe direction (TPS) |
+| R_PD | **442 kΩ 1 %** to GND (was 100 kΩ; changed 2026-12-25, same value as LM5164 RFB1 R19 to share a BOM line) | Default on every channel (Q3 off → pull-down). Weaker load on sensors. Open input reads I_leak × (R_PD + R1): BAT54S ≈ 0.3 µA at 5 V / 85 °C → ≈ 0.13 V, below the 0.25 V DTC threshold |
 | R_PU | **100 kΩ 1 %** to tracker 5 V (`SENS_5V`) | Fit for signals where open-wire → high is the safe direction (**MAP**: reads overboost → loop opens vanes). Fit **one** of R_PD / R_PU per channel |
 | R1 | **4.7 kΩ 1 %, 0805** (≥ 0.125 W) | Fault current limit. 24 V short: (24 − 5.3)/4.7 k ≈ 4 mA, ≈ 75 mW |
-| D1 | **BAT54S** (SOT-23) | Clamps node K to −0.3 V … clamp rail + 0.3 V. **Clamp rail = the TPS7B4253 rail that feeds CAN, with a 470 Ω bleeder** (see DDD-009). Never clamp to the REF5050 output |
+| D1 | **BAT54S** (SOT-23) | Clamps node K to −0.3 V … clamp rail + 0.3 V. **Clamp rail = the TPS7B4253 rail that feeds CAN, with a 470 Ω bleeder** (see DDD-009). Never clamp to the REF5050 output. Kept after review 2026-12-25: leakage is fine to 85 °C (board limit set by the ESP32-S3 module); above ≈ 100 °C it breaks open-wire detection. BAS70-04 checked and rejected (worse) |
 | R2 | **1 kΩ 1 %** | Isolates the ADC ESD diodes from node K. Residual injection into VA ≪ 1 mA |
 | C_ADC | **330 nF X7R ≥ 16 V** 0603, at the ADC pin | Charge reservoir + filter cap |
 
@@ -69,7 +69,7 @@ band limiting moves into firmware (oversampling + digital filter).
 |-------|--------|
 | Signal shorted to 16 V / 24 V | ≈ 2.3 / 4 mA through R1 into the clamp rail. Node K ≈ 5.3 V. ADC pin ≈ VA + ≤ 0.3 V via R2 |
 | Signal shorted to GND / −1 V ground offset | D1 clamps node K at ≈ −0.3 V |
-| Open signal | R_PD → 0 V or R_PU → 5 V, outside the 0.25–4.75 V window → firmware DTC |
+| Open signal | R_PD → ≈ 0 V (≤ 0.15 V at 85 °C) or R_PU → 5 V, outside the 0.25–4.75 V window → firmware DTC. Robust check: switch the 2.49 kΩ pull-up (Q3) on; an open input jumps to ≈ 5 V, a driven sensor barely moves |
 | Short-to-battery on an NTC line | Additional ≈ (V − 5)/2.49 k into `SENS_5V` (≈ 7.6 mA at 24 V) via R_NTC / P-FET body diode. The trackers can only source, so the sensor load on that rail should exceed this, or the sensor rail rises during the fault (flagged) |
 
 ### Sampling plan (firmware)
