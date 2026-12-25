@@ -102,6 +102,23 @@ HSOIC-8 / HTSSOP-20). Plan with 60–70 °C/W on the real 2-layer board. TJ max 
 - TPS7B4253 IN feed: from PRE_6V5 (this page). Confirm in `PSU_5V.SchDoc`.
 - PP-09 level II ride-through: accept class C, or choose another pre-regulator.
 
+## Amendment 2026-12-25 — TPS7B4260-Q1 instead of TPS7B4253-Q1
+
+The schematic uses **TPS7B4260QDDARQ1** (U14, U16, U18) for availability. Checked against the datasheet (SBVS444B, June 2025):
+
+| Parameter | TPS7B4253 (above) | TPS7B4260 | Effect |
+|---|---|---|---|
+| Tracking tolerance | ±4 mV for VIN ≥ VADJ + 1 V | **±6 mV for VIN ≥ VOUT + 1.2 V** | Needs VIN ≥ 6.2 V. PRE_6V5 min 6.40 V leaves **0.2 V** margin (was 0.4 V). Still holds; don't lower the buck output |
+| Dropout @ 200 mA | 320 typ / 520 max mV | 330 typ / 665 max mV | Only matters during cranking |
+| Current limit | 301 / 450 / 520 mA | 320 / 460 / 530 mA | Same; ≤ 200–250 mA continuous rule unchanged |
+| OUT abs max | −1 … 45 V | −5 … 45 V | Short to battery still survived; better on negative side |
+| Reverse current | blocked | 0.6 µA max (VIN 0 V, VOUT 32 V) | Same behaviour |
+| RθJA | 42.6–45.9 °C/W | 48 °C/W (DDA) | Thermal table above shifts ≤ +1 °C; 300 mA at 85 °C ≈ 108 °C TJ |
+| COUT | — | 1–100 µF, ESR 1 mΩ–2 Ω, ≥ 0.5 µF effective | MLCC fine |
+| ADJ/EN current | — | 1.2 µA | Negligible load on the REF5050 |
+
+Result: the DDD-009 assumptions still hold. Tracking margin is the one that got tighter. ±6 mV on a 5.000 V sensor supply is ≈ 0.12 % (≈ 5 LSB at 12 bit) of ratiometric error between sensor supply and ADC reference.
+
 ## Backlinks
 
 - [Power & Protection](../Power-Protection.md)
