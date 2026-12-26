@@ -15,6 +15,31 @@
   and **EN_OUT1 stays on an MCU pin (IO26)** so OUT1 can still be PWM'd (TC_RDY moves to the expander
   instead).
 
+### MCP2518FD clock (decided 2026-12-26, Luke)
+
+Both options are laid out; 0 Ω links select one at assembly.
+
+- **Option A (default, try first): ESP32-S3 clocks OSC1.** LEDC output on **IO42** (glitch-free spare)
+  → **33 Ω** series resistor at the ESP pin → short trace → OSC1. OSC2 open.
+  - **20 MHz:** LEDC on XTAL_CLK (40 MHz), divider 1, 1-bit resolution → exactly 50 % duty. Straight from
+    the module crystal, no PLL, safe with dynamic frequency scaling. **Default.**
+  - **40 MHz:** LEDC on APB_CLK (80 MHz), divider 1, 1-bit (the ESP-IDF-documented LEDC maximum: "maximum
+    available frequency is 40 MHz with duty resolution of 1 bit"). Needs a PM lock keeping APB at 80 MHz.
+    Only needed for CAN FD data rates of 5 Mbit/s or more.
+  - Source: ESP32-S3 TRM v1.8 §35.3.2, f = f_clk / (CLK_DIV × 2^DUTY_RES), clock = APB_CLK, XTAL_CLK or RC_FAST.
+    The LEDC output goes through the GPIO matrix, so any pin works. The TRM gives no maximum GPIO-matrix frequency.
+- **Option B:** 40 MHz oscillator footprint kept, per the MCP2518FD datasheet.
+- **MCP2518FD external-clock limits** (DS20006027 Table 7-3, as quoted in the project thread; not re-read
+  here because Microchip's download was blocked): 2–40 MHz, 45–55 % duty, rise/fall ≤ 20 ns, stabilisation up
+  to 3 ms (wait for OSCRDY). No jitter spec. SPI SCK ≤ SYSCLK/2 (about 8.5 MHz practical at 20 MHz), so the MCP
+  gets its own, lower SPI clock on the shared bus (ESP-IDF sets the clock per SPI device).
+- **Firmware:** start the LEDC clock before the first SPI access, then reset the MCP and wait for OSCRDY.
+  The clock is absent during ESP reset, boot and reflash, so CAN 2 stops (possibly mid-frame); the TJA1051's
+  TXD dominant time-out keeps the bus from being held dominant. If that is not acceptable, fit option B.
+- **Not used:** the dedicated CLK_OUT1..3 pins. Per the TRM they sit only on IO18/19/20, IO39/40/41 and
+  IO43/44 (all taken) and can only carry I²S0/I²S1 MCLK. IO35 is not free (keepalive, see docs/MCU.md open point).
+- **Verify on the prototype:** scope duty cycle and edges at OSC1.
+
 ### Note: no CPU-free cyclic CAN transmission
 
 None of the SPI CAN controllers checked (MCP2518FD, TCAN4550) can send messages cyclically without the
@@ -43,7 +68,7 @@ through an assembly variant:
 | Ref (new) | Part | Notes |
 |---|---|---|
 | CAN 2 controller | **MCP2518FD-Q1** | On the shared SPI bus (SCK/MOSI/MISO). CS = **IO36**, INT = **IO37** (module pins 29/30; free with N16R2 quad PSRAM). Handles classic CAN and CAN FD |
-| Clock | 40 MHz oscillator or crystal | per MCP2518FD datasheet |
+| Clock | **A:** IO42 → 33 Ω → OSC1 (ESP32 LEDC) **or B:** 40 MHz oscillator | Assembly option via 0 Ω links, see "MCP2518FD clock" below. OSC2 open in option A |
 | CAN 2 transceiver | **TJA1051T/3** (same as U3) | VCC = `5V` (CAN tracker), VIO = 3V3. Two transceivers ≈ 150 mA on the CAN tracker, within the ≤ 200–250 mA rule |
 | Variant links | 0 Ω CANH → X1.1.8, CANL → X1.2.3 | Fitted only in the CAN 2 variant |
 | Speed-input series R | R43 (22k, f_eng), R30 (10k, f_turbo) | **DNP** in the CAN 2 variant, so the speed front-ends don't load the bus |

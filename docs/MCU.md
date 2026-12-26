@@ -42,7 +42,8 @@ PCB antenna). MOD1A = power, MOD1B = IO.
 | RXD0 / TXD0 | IO44 / IO43 | 36 / 37 | P1 header | fallback console / programming |
 | ESP-RESET | EN | 3 | SW_RESET1, R7 10 k + C8 | |
 
-Unused: IO1, IO10 (ADC1 spares), IO35, IO36, IO37, IO42 (glitch-free spares),
+Unused: IO1, IO10 (ADC1 spares), IO35 (glitch-free spare; but see open point 5),
+IO42 → **MCP2518FD clock (CAN variant, DDD-010)**; IO36/IO37 → MCP2518FD CS/INT (CAN variant, DDD-010),
 IO3, IO45, IO46 (strapping, leave unconnected).
 
 DRV8874 IPROPI is read by the external ADC (`AIN8`), not by the ESP32.
@@ -69,6 +70,8 @@ DRV8874 IPROPI is read by the external ADC (`AIN8`), not by the ESP32.
 3. WS2812B on 5 V with 3.3 V data: VIH = 0.7 × VDD = 3.5 V, so the drive is marginal.
    A level shifter (e.g. 74AHCT1G125) would make it reliable.
 4. `EN_OUT1` has no pull-down (only U19 IN and IO7 on the net). Add one (e.g. 10–47 k) so the BTS452 stays off while IO7 floats during boot.
+5. **keepalive pin missing from this table.** The project thread reports keepalive on **IO35**, but the
+   table above still lists IO35 as unused. Confirm against the schematic and add the row.
 
 ## Files
 
