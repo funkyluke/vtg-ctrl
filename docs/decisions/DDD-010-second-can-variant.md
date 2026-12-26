@@ -1,8 +1,25 @@
 # DDD-010 — Second CAN bus as an assembly variant on the speed-input pins
 
 - Date / authoring session: 2026-12-26, Claude project thread "VTG-Ctrl holiday ship plan"
-- Status: **Proposal** (user asked for it 2026-12-26; schematic not yet drawn)
+- Status: **Accepted** (2026-12-26, Luke; equivalent to *Decided* in AGENTS.md terms). Schematic not yet drawn; Luke adds it himself
 - Related: [DDD-002 — Turbospeed input](DDD-002-turbospeed-input.md), [DDD-006 — ESP32-S3-WROOM-1](DDD-006-mcu-esp32-s3-wroom-1-n16r2.md), [DDD-009 — power tree](DDD-009-power-tree-6v5-prereg.md)
+
+## Decision
+
+- **Rev A** keeps the **ESP32-S3-WROOM-1-N16R2** and adds an **MCP2518FD-Q1** on the shared SPI bus
+  (CS = IO36, INT = IO37, 40 MHz clock) with a second **TJA1051T/3**. CAN 2 is an assembly option on
+  X1.1.8 / X1.2.3 with **R43 and R30 DNP**, as described below. Luke adds it to the schematic himself.
+- **Rev B candidate:** **ESP32-C5-WROOM-1** (two native CAN FD controllers). Its pin map with a
+  **TCA9539** 16-bit I/O expander is worked out in the project files (`analysis/esp32-c5-swap-pin-map.md`,
+  kept in the Claude project library, not in this repo): all 21 GPIOs used, the P1 UART header dropped,
+  and **EN_OUT1 stays on an MCU pin (IO26)** so OUT1 can still be PWM'd (TC_RDY moves to the expander
+  instead).
+
+### Note: no CPU-free cyclic CAN transmission
+
+None of the SPI CAN controllers checked (MCP2518FD, TCAN4550) can send messages cyclically without the
+CPU. Only the MCP2515's TXnRTS pins could be pulse-triggered from LEDC, but the MCP2515 is classic CAN
+only, so it was not chosen.
 
 ## Change
 
