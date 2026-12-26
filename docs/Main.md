@@ -41,6 +41,7 @@ page and from below.
 - [DDD-007 — 5.4 V pre-regulator: LM5164 buck from VBAT_P](decisions/DDD-007-lm5164-5v4-buck.md) — Proposal, amended by DDD-009
 - [DDD-008 — Analog inputs: passive universal channel + oversampling](decisions/DDD-008-passive-analog-input.md) — Decided
 - [DDD-009 — Power tree: 6.5 V pre-regulator → REF5050 + trackers + LM1117-Q1](decisions/DDD-009-power-tree-6v5-prereg.md) — Decided
+- [DDD-010 — Second CAN bus as an assembly variant on the speed-input pins](decisions/DDD-010-second-can-variant.md) — Proposal
 
 ## Coordination
 
