@@ -90,8 +90,10 @@ Luke chose X1.1.5 / X1.1.8 because they are adjacent pins (good for a twisted pa
 - U4 pins 3 (CLKO), 5 (OSC2), 8/9 (INT1/INT0 GPIO) are unconnected: OSC2 open is right for an external clock;
   firmware sets GPIO0/1 to outputs (or add pull-downs).
 - Variants: `VTG` DNP = L2, P2, P1, **Y1, R61, R62** (so VTG runs the MCP from the ESP clock, CAN 2 off X1).
-  **`eTurbo` has no DNP entries yet** → must get **R59, R60** and **one of R14 / Y1** DNP, otherwise the f_eng and AIN3
-  front-ends load CAN 2 and Y1 and the ESP fight on OSC1.
+  `eTurbo` DNP = **R59, R60**, L2, **C64, Y1, C68** (set 2026-12-27): f_eng / AIN3 front-ends off the bus, MCP clocked
+  from the ESP via R14, no clock contention in either variant.
+  **Open:** C64 and C68 are the only two 100 nF (3V3–GND) caps on the SPICAN sheet; with both DNP the MCP2518FD
+  has **no local decoupling in eTurbo**. Keep whichever one sits at U4 VDD fitted in eTurbo (the netlist cannot tell placement).
 
 ## Open / verify
 
