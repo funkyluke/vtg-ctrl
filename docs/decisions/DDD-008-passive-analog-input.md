@@ -56,7 +56,7 @@ band limiting moves into firmware (oversampling + digital filter).
   goes in a lookup table, including the loading of R_PD/R1/R2.
 - **Optional switchable pull-up** (software-configurable channels):
   `SENS_5V → P-FET source (DMG2305UX or ½ dual SOT-363) → drain → R_NTC → signal`. Gate: 100 kΩ to `SENS_5V`
-  and one **PCA9538** pin (U9, 8-bit, 5 V-tolerant I/O up to 5.5 V; changed from TCA9535 2026-12-25 because the number of switchable inputs dropped to 5, so P5–P7 are spare). As built, the gate pull-up R38 and the P-FET source go to the `5V` (CAN tracker) rail, not `SENS_5V`; both track the 5.000 V reference, so the NTC stays ratiometric within ±6 mV. Firmware sets the output latch to 0 once and toggles **only
+  and one **PCA9538** pin (U9, 8-bit, 5 V-tolerant I/O up to 5.5 V; changed from TCA9535 2026-12-25 because the number of switchable inputs dropped to 5, so P5–P7 are spare and unconnected: **firmware configures P5–P7 as outputs, driven low**, right after reset). As built, the gate pull-up R38 and the P-FET source go to the `5V` (CAN tracker) rail, not `SENS_5V`; both track the 5.000 V reference, so the NTC stays ratiometric within ±6 mV. Firmware sets the output latch to 0 once and toggles **only
   the direction register** (output = FET on, input = off). Never drive the pin high. Pull-ups default
   **off** at power-up. Protection is unchanged vs. a fixed pull-up: the expander only sees the gate.
 - Diagnostic: reading with pull-up on vs. off separates an open NTC from a short to supply, and shows whether a
