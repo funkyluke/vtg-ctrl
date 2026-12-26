@@ -41,6 +41,18 @@ through an assembly variant:
 - Firmware: variant detection (e.g. read MCP2518FD presence over SPI) and disable the speed-input timers.
 - The other ECU's harness must use X1.1.8 / X1.2.3 for CAN 2.
 
+## Alternative considered: ESP32-C5-WROOM-1 (2 native CAN FD controllers)
+
+Checked 2026-12-26 against the ESP32-C5-WROOM-1/1U datasheet v1.3 and the ESP32-C5 datasheet v1.5. No hard blocker, but not worth it for rev A:
+
+- **GPIOs:** 21 GPIOs on the module with PSRAM (IO15 is the PSRAM CS), 22 without. Today's S3 design uses 29 MCU signals, 31 with two native CAN pairs. That's about 10 short, so the slow signals (TC FLT, ST_OUT1, buck_pg, Mot.nSLEEP/nFAULT/DIR, TC_RDY, …) would need a second I/O expander plus an INT line. keepalive stays on the MCU.
+- **Strapping:** 7 of the 21 GPIOs are strapping pins (GPIO2, 3, 7, 25, 26, 27, 28). The boot button moves to GPIO28 (low = download mode). Nothing that is pulled low may sit on GPIO27/28.
+- **Temperature:** every module variant is −40…85 °C, the same as the S3 module. 105 °C applies only to the bare chip, so this gains nothing for the 85 °C board limit.
+- **Peripherals:** fine. 2× CAN FD, one general-purpose SPI (enough for the ADC/TC on one bus), I2C, PCNT, MCPWM, RMT (WS2812B), USB Serial/JTAG. Peak current 313 mA (2.4 GHz TX), 3.0–3.6 V supply. Supported by stable ESP-IDF (v6.1.x).
+- **Effort:** new footprint (18 × 27.5 mm, 29 pads + EPAD), re-routing the MCU area of an already routed PCB, plus the expander. About 2 days, against about 8 parts for the MCP2518FD.
+
+Candidate for rev B.
+
 ## Backlinks
 
 - [Documentation Hub](../Main.md)
