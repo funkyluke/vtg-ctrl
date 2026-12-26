@@ -52,10 +52,13 @@ MCP4725: reference = its VDD = 3.3 V → `VOUT = code / 4096 × 3.3 V`.
 General: `code = round(ITRIP × 0.54 V/A / 3.3 V × 4096)` = `round(ITRIP[A] × 670.3)`.
 Travel limit = ~1.5 × measured worst-case running current (TBD on the actuator).
 
-### ADC (IPROPI → ESP32-S3)
+### ADC (IPROPI → ADC128S052)
+
+> As built (schematic 2026-12-22, noted 2026-12-25): IPROPI goes to **ADC128S052 U8 IN5 (`ADCIN5`)**, 5.000 V reference,
+> not to the ESP32-S3. The ESP32 notes below (ADC1 pin, attenuation) no longer apply.
 
 - `VIPROPI = 0.54 V/A × IOUT`; the internal IPROPI clamp limits it to ≈ VREF, so with the
-  5 A clamp VIPROPI ≤ 2.7 V — inside the ESP32-S3 ADC range at 12 dB attenuation.
+  5 A clamp VIPROPI ≤ 2.7 V — well inside the 0–5 V ADC128S052 range (≈ 2200 counts at 5 A).
 - Stall (3.7 A) reads ≈ 2.0 V; hold (1 A) ≈ 0.54 V.
 - Use an **ADC1 pin (GPIO1–10)**. ADC2 is shared with Wi-Fi.
 - IPROPI only senses low-side FET current. In PH/EN with PWM on EN, the off phase is
