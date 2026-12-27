@@ -359,23 +359,6 @@ GenerateClassCluster=0
 DocumentUniqueId=HTPNKFPK
 
 [Document18]
-DocumentPath=SPICAN.SchDoc
-AnnotationEnabled=1
-AnnotateStartValue=1
-AnnotationIndexControlEnabled=0
-AnnotateSuffix=
-AnnotateScope=All
-AnnotateOrder=17
-DoLibraryUpdate=1
-DoDatabaseUpdate=1
-ClassGenCCAutoEnabled=1
-ClassGenCCAutoRoomEnabled=0
-ClassGenNCAutoScope=None
-DItemRevisionGUID=
-GenerateClassCluster=0
-DocumentUniqueId=OMCAHKPO
-
-[Document19]
 DocumentPath=Managed\OutputJobs\1185CDA3-DC28-4EF1-9F08-BB0936FCDDD5\AFR_Template_MCH_alt.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -392,7 +375,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document20]
+[Document19]
 DocumentPath=Managed\OutputJobs\255A53AD-7CE1-4A26-87FC-9EBB5B6AAC43\AFR_Template_MCH_Flex.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -409,7 +392,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document21]
+[Document20]
 DocumentPath=Managed\OutputJobs\3FB8E01B-E21B-4D16-BF65-B6DEAFCBFC20\AFR_Template_FAB.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -426,7 +409,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document22]
+[Document21]
 DocumentPath=Managed\OutputJobs\46FF6AD9-8086-4904-A710-84EFA6E8E009\AFR_Template_PCB_REVIEW.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -443,7 +426,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document23]
+[Document22]
 DocumentPath=Managed\OutputJobs\4A8E7F0A-3923-4FA5-86F4-A3255263409B\AFR_Template_SRC.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -460,7 +443,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document24]
+[Document23]
 DocumentPath=Managed\OutputJobs\8C8F252A-E0CD-4455-9A42-6410D26F1DE7\AFR_Template_PCBA_alt.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -477,7 +460,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document25]
+[Document24]
 DocumentPath=Managed\OutputJobs\9A498AA5-29BA-48D5-988F-9F83AC379B13\AFR_Template_FAB_alt.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -494,7 +477,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document26]
+[Document25]
 DocumentPath=Managed\OutputJobs\C50E0978-6601-4C09-BCAF-FFA607FFAC30\AFR_Template_SCH_REVIEW.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -511,7 +494,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document27]
+[Document26]
 DocumentPath=Managed\OutputJobs\CDFEE955-A360-4A9A-989B-B1BA0D038768\AFR_Template_PCBA.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -528,7 +511,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document28]
+[Document27]
 DocumentPath=Managed\OutputJobs\FECE5234-38FF-46A0-B301-456594941F2C\AFR_Template_MCH.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
@@ -545,7 +528,7 @@ DItemRevisionGUID=
 GenerateClassCluster=0
 DocumentUniqueId=
 
-[Document29]
+[Document28]
 DocumentPath=Managed\OutputJobs\86693556-4930-4CA9-8FE9-3EB5E6CBF215\AFR_Template_FPT.OutJob
 AnnotationEnabled=1
 AnnotateStartValue=1
