@@ -2,6 +2,9 @@
 
 - Date / authoring session: 2026-12-26, Claude project thread "VTG-Ctrl holiday ship plan"
 - Status: **Accepted** (2026-12-26, Luke; equivalent to *Decided* in AGENTS.md terms). Drawn by Luke 2026-12-26 (SPICAN.SchDoc + MCU/DTM13 sheets); this page matches the drawn state as of 2026-12-27, see "As drawn"
+- **Superseded for rev A by [DDD-011](DDD-011-esp32-s31-module.md) (2026-12-27):** rev A uses the ESP32-S31-WROOM-1 with two native
+  CAN FD controllers; the MCP2518FD path below (U4, Y1, R14, …) is the fallback if the S31 fails. The connector/variant
+  scheme (X1.1.8 / X1.1.5, R59–R62, VTG / eTurbo) stays.
 - Related: [DDD-002 — Turbospeed input](DDD-002-turbospeed-input.md), [DDD-006 — ESP32-S3-WROOM-1](DDD-006-mcu-esp32-s3-wroom-1-n16r2.md), [DDD-009 — power tree](DDD-009-power-tree-6v5-prereg.md)
 
 ## Decision
@@ -11,7 +14,7 @@
   an assembly option on **X1.1.8 (f_eng) / X1.1.5 (AIN3)**; Luke chose these two because they are adjacent
   connector pins (the first proposal used X1.2.3 / f_turbo). Turbo speed stays available in the CAN variant;
   engine speed and AIN3 are lost there.
-- **Rev B candidate (preferred, 2026-12-27): ESP32-S31-WROOM-1.** Same 18 × 25.5 mm footprint as the S3-WROOM-1
+- **Rev B candidate (preferred, 2026-12-27; moved to rev A by DDD-011): ESP32-S31-WROOM-1.** Same 18 × 25.5 mm footprint as the S3-WROOM-1
   (pads 1–40 and EPAD identical), two native CAN FD controllers, no I/O expander needed. Only the GPIO numbers
   behind the pads change, so it is a firmware remap on the existing PCB. Still pre-release, see
   "Rev B candidate: ESP32-S31-WROOM-1" below.

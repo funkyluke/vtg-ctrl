@@ -1,5 +1,7 @@
 # DDD-006 — MCU module: ESP32-S3-WROOM-1-N16R2 replaces M5Stack Stamp-S3A
 
+> **Superseded for rev A by [DDD-011](DDD-011-esp32-s31-module.md) (2026-12-27):** ESP32-S31-WROOM-1-N16R16V on the same footprint.
+
 - Date / authoring session: 2026-10-18, Claude project thread "ESP32-S3 modules above 85 °C"
 - Change: Replace the M5Stack Stamp-S3A (ESP32-S3FN8, 8 MB flash, no PSRAM) with the
   Espressif **ESP32-S3-WROOM-1-N16R2** (ESP32-S3 + 16 MB Quad-SPI flash + 2 MB Quad-SPI PSRAM,
