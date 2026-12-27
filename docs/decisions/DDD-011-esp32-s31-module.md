@@ -91,6 +91,32 @@ centre, columns 2.6 mm left/right, about 6 × 5.2 mm overall), also after the GN
 
 GPIO54–57 carry JTAG names (MTDO/MTCK/MTDI/MTMS) but are plain GPIOs while JTAG runs over USB.
 
+## Strapping and power-up state (ESP32-S31 datasheet v0.6, re-checked 2026-12-27)
+
+**Strapping pins** (§3, Tables 3-1…3-7). Latched at chip reset; **hold time t_H ≥ 3 ms** after EN goes high, then
+they become normal GPIOs.
+
+| Strap | Pad | Our net | Default | Function | Our state |
+|---|---:|---|---|---|---|
+| GPIO61 | 27 | ESP-BOOT0 | weak pull-up (1) | boot mode with GPIO60: 1/x = SPI boot, 0/1 = Joint Download (USB-Serial-JTAG / USB-OTG / UART), 0/0 invalid | R3 10 k pull-up + SW_BOOT1 to GND ✓ |
+| GPIO60 | 26 | — (NC) | weak pull-up (1) | boot mode (with GPIO61), UART0 ROM message printing | open → 1 ✓ (ROM log on TXD0 at boot, as on the S3) |
+| GPIO36 | 21 | SPI.MISO | floating on the chip, **pulled up inside the module** | VDD_SPI voltage: 1 = 3.3 V (eFuses unburnt) | MISO undriven for ≥ 3 ms after EN because all CS lines have pull-ups (R47/R48/R49) ✓ |
+| GPIO37 | 22 | SPI.CS1 | floating | JTAG source, **only if EFUSE_JTAG_SEL_ENABLE = 1** | ignored (eFuses unburnt); R49 pulls it high anyway ✓ |
+
+**Power-up pin state** (Table 2-1, "At Reset / After Reset"): every GPIO we use as an output is **high-Z with no
+internal pull** at reset and input-only (IE) after reset, until firmware configures it: GPIO2–5, GPIO22/24/25
+(SDIO-domain pins, 3.3 V by default), GPIO35, GPIO38–40, GPIO42–47, GPIO54–57. Exceptions: GPIO33/34 (USB
+pull-up, USB function on by default), GPIO60/61 (weak pull-up), GPIO59 = TXD0 (ROM log).
+
+**Glitches:** the S31 datasheet v0.6 (and the TRM text) contains **no "IO pins with glitches" table**, unlike the
+S3 datasheet (IO1–IO17 low for ~60 µs, IO18 low and high). The table above suggests no driven state at reset,
+but "not listed" is not "verified". Our circuit does not rely on it: EN_OUT1 has R54 pull-down, CANtx / CAN2 TX
+are held recessive by the TJA1051's internal TXD pull-up, the DRV8874 pulls nSLEEP, EN/IN1 and PH/IN2 down
+internally, every SPI CS has a pull-up, and keepalive's level during reset is set by its external circuit
+(R42), as on the S3. **Still scope these pins at power-up on the first board.**
+
+**EN:** Espressif recommends an RC delay on EN of R = 10 k, C = 1 µF (module datasheet §9); ours is R7 10 k + C8 1 µF ✓.
+
 ## Risks / verification
 
 - **Pre-release datasheets** (ESP32-S31-WROOM-1 v0.5, ESP32-S31 v0.6): re-check pinout and Table 3-1 against the
@@ -98,9 +124,8 @@ GPIO54–57 carry JTAG names (MTDO/MTCK/MTDI/MTMS) but are plain GPIOs while JTA
 - **CAN FD controllers not formally certified** (Espressif's own note).
 - **ESP-IDF:** confirm the S31 support level in the ESP-IDF release used, especially the CAN FD driver for both
   controllers (not checked here).
-- **Power-up behaviour:** Espressif publishes no glitch table for the S31. The pins concerned have no pull at reset
-  (high-Z). Measure keepalive (GPIO42), CANtx (GPIO38), CAN2 TX (GPIO43), EN_OUT1 (GPIO4) and the motor pins
-  (GPIO45, 47, 54) at power-up on the first board.
+- **Power-up behaviour:** no published glitch table, see "Strapping and power-up state"; measure keepalive (GPIO42),
+  CANtx (GPIO38), CAN2 TX (GPIO43), EN_OUT1 (GPIO4) and the motor pins (GPIO45, 47, 54) on the first board.
 - **Availability:** search snapshots 2026-12-27 showed DigiKey ≈ 2,400 pcs N16R16V in stock (≈ $8.43), Mouser on
   back-order (≈ 5 Jan 2027). Check live stock before ordering.
 - **Fallback:** if any of the above fails, rev A goes back to the S3 + MCP2518FD (commit 329501b, DDD-010).
