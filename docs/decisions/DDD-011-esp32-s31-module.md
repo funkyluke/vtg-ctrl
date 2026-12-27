@@ -3,8 +3,9 @@
 - Date / authoring session: 2026-12-27, Claude project thread "VTG-Ctrl holiday ship plan"
 - Change: MOD1 **ESP32-S3-WROOM-1-N16R2 → ESP32-S31-WROOM-1-N16R16V** on the unchanged footprint; CAN 2 moves
   from the external MCP2518FD to the S31's second native CAN FD controller.
-- Status: **Decided** (2026-12-27, Luke, decision card "Switch rev A to the S31"). Schematic not yet changed;
-  Luke draws it.
+- Status: **Decided** (2026-12-27, Luke, decision card "Switch rev A to the S31"). **Drawn 2026-12-28** (schematic
+  + PCB after ECO, checked by netlist/PcbDoc read-back). PU-en / PCA9538 / MAX31856 lines changed further by
+  [DDD-012](DDD-012-pu-en-direct-drive.md).
 - Supersedes: the rev A CAN 2 implementation in [DDD-010](DDD-010-second-can-variant.md) (MCP2518FD on SPI) and the
   module choice in [DDD-006](DDD-006-mcu-esp32-s3-wroom-1-n16r2.md). The S3 + MCP2518FD design (commit 329501b)
   stays the fallback if the S31 fails (availability, ESP-IDF, prototype tests).
@@ -33,7 +34,13 @@
 | CAN 1 | native controller, pads 23/24 (GPIO38 TX / GPIO39 RX) → U3 TJA1051 |
 | CAN 2 | native controller, **pad 29 (GPIO43) TX / pad 30 (GPIO44) RX** → U12 TJA1051 |
 
-## Schematic to-do (Luke)
+## Schematic to-do (Luke) — done 2026-12-28
+
+> As drawn: items 1–5, 7–9 done. MOD1 uses a copied footprint `ESP32-S31-WROOM-1` (pads 1–40 + EPAD at the S3
+> positions, inner pads 42–61 added without net). SPICAN.SchDoc removed from the project; U12 + R55/R56/C65 on the
+> MCU sheet. **Item 6 (variants) still open:** VTG lists Y1, C68 and eTurbo lists Y1, C68, C64 (Kind=0); Y1/C68 no
+> longer exist, and C64 is now a different part (6V5 decoupling on the ADC sheet), so its Kind=0 entry is harmless
+> but stale.
 
 1. **MOD1:** new symbol/part ESP32-S31-WROOM-1-N16R16V, pin names per the S31-WROOM-1 datasheet Table 3-1,
    **pad numbers unchanged** (1–40, 41 EPAD). Inner pads 42–61 not in the footprint, or in the footprint but
@@ -65,7 +72,7 @@ centre, columns 2.6 mm left/right, about 6 × 5.2 mm overall), also after the GN
 | Pad | Net | S31 GPIO | Function |
 |---:|---|---|---|
 | 3 | ESP-RESET | EN | |
-| 4 | TC FLT | GPIO2 | input, pull-up |
+| 4 | spare (TP1) | GPIO2 | |
 | 5 | ST_OUT1 | GPIO3 | input |
 | 6 | EN_OUT1 | GPIO4 | output / LEDC PWM |
 | 7 | buck_pg | GPIO5 | input |
@@ -74,7 +81,9 @@ centre, columns 2.6 mm left/right, about 6 × 5.2 mm overall), also after the GN
 | 10 / 11 | I2C.SDA / SCL | GPIO6 / GPIO7 | I²C |
 | 12 | f_eng_mcu | GPIO35 | PCNT |
 | 13 / 14 | ESP-USB_N / _P | GPIO33 / GPIO34 | USB Serial/JTAG |
+| 15 / 16 | PU_EN0 / PU_EN1 | GPIO20 / GPIO21 | outputs, DDD-012 (VDDPST_SD, keep 3.3 V) |
 | 17 | f_turbo_mcu | GPIO22 | PCNT (VDDPST_SD domain, keep at 3.3 V) |
+| 18 | PU_EN2 | GPIO23 | output, DDD-012 |
 | 19 / 20 / 21 | SPI.MOSI / SCK / MISO | GPIO24 / GPIO25 / GPIO36 | GP-SPI via GPIO matrix (GPIO24/25 VDDPST_SD, keep 3.3 V) |
 | 22 | SPI.CS1 (U8 ADC128S052) | GPIO37 | SPI CS (JTAG-source strap, ignored while eFuses unburnt) |
 | 23 / 24 | CANtx / CANrx | GPIO38 / GPIO39 | CAN FD controller 1 |
@@ -85,9 +94,9 @@ centre, columns 2.6 mm left/right, about 6 × 5.2 mm overall), also after the GN
 | 29 / 30 | CAN2 TX / RX (U12) | GPIO43 / GPIO44 | CAN FD controller 2 |
 | 31 / 32 / 33 | Mot.DIR / nFAULT / nSLEEP | GPIO45 / GPIO46 / GPIO47 | |
 | 34 | Mot.PWM | GPIO54 | LEDC / MCPWM |
-| 35 | spare | GPIO55 | |
+| 35 | PU_EN3 | GPIO55 | output, DDD-012 |
 | 36 / 37 | RXD0 / TXD0 | GPIO59 / GPIO58 (UART0) | P1 header |
-| 38 | TC_RDY | GPIO56 | input |
+| 38 | PU_EN4 | GPIO56 | output, high = pull-up on (DDD-012) |
 | 39 | KL15_det | GPIO57 | ADC2_CH3_P (ADC2 works with Wi-Fi on) |
 
 GPIO54–57 carry JTAG names (MTDO/MTCK/MTDI/MTMS) but are plain GPIOs while JTAG runs over USB.

@@ -14,7 +14,7 @@
   an assembly option on **X1.1.8 (f_eng) / X1.1.5 (AIN3)**; Luke chose these two because they are adjacent
   connector pins (the first proposal used X1.2.3 / f_turbo). Turbo speed stays available in the CAN variant;
   engine speed and AIN3 are lost there.
-- **Rev B candidate (preferred, 2026-12-27; moved to rev A by DDD-011): ESP32-S31-WROOM-1.** Same 18 × 25.5 mm footprint as the S3-WROOM-1
+- **Rev B candidate (preferred, 2026-12-27; moved to rev A by DDD-011): ESP32-S31-WROOM-1.** The pad map in the "Rev B candidate" section is the pre-DDD-012 state (TC FLT / TC_RDY on pads 4 / 38); current pinning: [MCU](../MCU.md). Same 18 × 25.5 mm footprint as the S3-WROOM-1
   (pads 1–40 and EPAD identical), two native CAN FD controllers, no I/O expander needed. Only the GPIO numbers
   behind the pads change, so it is a firmware remap on the existing PCB. Still pre-release, see
   "Rev B candidate: ESP32-S31-WROOM-1" below.

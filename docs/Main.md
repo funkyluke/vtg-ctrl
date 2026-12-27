@@ -42,7 +42,8 @@ page and from below.
 - [DDD-008 — Analog inputs: passive universal channel + oversampling](decisions/DDD-008-passive-analog-input.md) — Decided
 - [DDD-009 — Power tree: 6.5 V pre-regulator → REF5050 + trackers + LM1117-Q1](decisions/DDD-009-power-tree-6v5-prereg.md) — Decided
 - [DDD-010 — Second CAN bus as an assembly variant on the speed-input pins](decisions/DDD-010-second-can-variant.md) — Accepted; rev A CAN 2 implementation superseded by DDD-011 (MCP2518FD = fallback)
-- [DDD-011 — Rev A module: ESP32-S31-WROOM-1 instead of ESP32-S3-WROOM-1](decisions/DDD-011-esp32-s31-module.md) — Decided
+- [DDD-011 — Rev A module: ESP32-S31-WROOM-1 instead of ESP32-S3-WROOM-1](decisions/DDD-011-esp32-s31-module.md) — Decided, drawn 2026-12-28
+- [DDD-012 — PU-en switches driven directly from the S31; PCA9538 and MAX31856 FAULT/DRDY lines dropped](decisions/DDD-012-pu-en-direct-drive.md) — Decided, drawn
 
 ## Coordination
 

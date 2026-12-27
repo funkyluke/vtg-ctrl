@@ -29,6 +29,14 @@ cold-junction-compensated thermocouple acquisition via **MAX31856** on SPI.
   detection mode in firmware.
 - IC close to the connector so the cold junction tracks the connector pins.
 
+## MCU interface (as drawn 2026-12-28)
+
+- SPI: CS = SPI.CS3 (S31 IO1, pad 9, R48 10 k pull-up), shared MOSI/SCK/MISO.
+- **FAULT (pin 13) and DRDY (pin 7) are unconnected** ([DDD-012](decisions/DDD-012-pu-en-direct-drive.md),
+  Luke 2026-12-27). Firmware polls at the conversion rate (auto-conversion ≈ 100 ms) and burst-reads the
+  linearized temperature together with the fault status register (0x0F) in one CS-low transfer; a set SR bit
+  invalidates the reading. Not yet checked against the MAX31856 datasheet (download failed 2026-12-28).
+
 ## Files
 
 - `TC-IF.SchDoc` (current sheet; `Max31856.SchDoc` exists only in Altium history)

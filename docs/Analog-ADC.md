@@ -17,7 +17,9 @@ feeding two ADC128S052 SAR ADCs referenced to a 5.000 V REF5050, plus channel sc
 - fc ≈ 89 Hz (≈ 5.4 kΩ × 330 nF). The 330 nF cap supplies the SAR sample charge, so no buffer is needed.
 - No divider: 0–5 V sensors map directly onto the 5.000 V reference. Sensors on the TPS7B4253 trackers are ratiometric.
 - Pull direction per signal, chosen so an open wire reads in the *safe* direction (MAP: pull-up; TPS: pull-down).
-- NTC channels: + 2.49 kΩ pull-up to `SENS_5V`, optionally switchable via P-FET + PCA9538.
+- NTC channels: + 2.49 kΩ pull-up to `SENS_5V`, optionally switchable via P-FET (Q3.x, gate R38.x 100 k to 5V),
+  driven from the ESP32-S31 (PU_EN0…4 on IO20/21/23/55/56) through PUMH11 NPNs Q4–Q6; ESP high = pull-up on.
+  The PCA9538 is removed ([DDD-012](decisions/DDD-012-pu-en-direct-drive.md)).
 - Firmware: 2 kHz per channel, 16-sample boxcar → 125 Hz, per-signal IIR (MAP/position ≈ 50 Hz, temps 1–5 Hz),
   separate out-of-range-low/-high DTCs.
 - Full values, fault cases and kickback analysis: [DDD-008](decisions/DDD-008-passive-analog-input.md).

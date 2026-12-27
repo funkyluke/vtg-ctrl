@@ -1,83 +1,86 @@
 # MCU
 
-> Pinning read back from the project netlist on 2026-12-27 (commit 329501b, altium-monkey on copies; earlier table: 2026-12-12).
-> Rationale: `drafts/MCU-pin-assignment.md` in the project files (proposal that this pinning follows).
+> Pinning read back from the project netlist and PcbDoc on 2026-12-28 (S31 rev A as drawn, altium-monkey on copies).
+> Earlier S3 tables: commit 329501b (2026-12-27), 2026-12-12.
 
 ## Role
 
 Onboard processing for VTG-Ctrl: sensor inputs (turbo speed, thermocouple, external ADCs),
 VTG actuator control (DRV8874), high-side switch, CAN, status LEDs.
 
-Module: **ESP32-S3-WROOM-1-N16R2** (MOD1; ESP32-S3R2, 16 MB quad flash, 2 MB quad PSRAM,
-PCB antenna). MOD1A = power, MOD1B = IO.
+Module: **ESP32-S31-WROOM-1-N16R16V** (MOD1; 16 MB quad flash, 16 MB octal PSRAM in-package, PCB antenna),
+per [DDD-011](decisions/DDD-011-esp32-s31-module.md). Footprint `ESP32-S31-WROOM-1`: pads 1–40 + EPAD at the same
+positions as the old S3 footprint; inner pads 42–61 present, no net. Two native CAN FD controllers (CAN 1 + CAN 2).
 
-> **Module change pending — [DDD-011](decisions/DDD-011-esp32-s31-module.md) (Decided 2026-12-27):** rev A moves to the
-> **ESP32-S31-WROOM-1-N16R16V** on the same footprint. CAN 2 goes native on pads 29/30; U4 MCP2518FD and Y1 are removed.
-> The table below is still the drawn S3 state; column "S31" gives the GPIO behind each pad after the swap.
+## Pin assignment (as drawn, sorted by GPIO)
 
-## Pin assignment (as drawn)
+| GPIO | Pad | Signal | Goes to | Note |
+|---|---:|---|---|---|
+| EN | 3 | ESP-RESET | SW_RESET1, R7 10 k + C8 1 µF | |
+| IO0 | 8 | SPI.CS2 | U10 W25Q128 nCS, R47 10 k pull-up | |
+| IO1 | 9 | SPI.CS3 | U5 MAX31856 nCS, R48 10 k pull-up | |
+| IO2 | 4 | spare | TP1 | |
+| IO3 | 5 | `ST_OUT1` | U19 BTS452 ST, R29 10 k pull-up | |
+| IO4 | 6 | `EN_OUT1` | U19 BTS452 IN, R54 100 k pull-down | LEDC PWM possible |
+| IO5 | 7 | `buck_pg` | U13 LM5164 PGOOD, R21 10 k pull-up | |
+| IO6 | 10 | I2C.SDA | U1, U2 TMP100, U7 MCP4725, U15, U17, U20 INA226 | R16 2.49 k pull-up |
+| IO7 | 11 | I2C.SCL | same | R15 2.49 k pull-up |
+| IO20 | 15 | PU_EN0 | Q4 TR1 → EN_PU0 → Q3.1 | [DDD-012](decisions/DDD-012-pu-en-direct-drive.md), high = pull-up on |
+| IO21 | 16 | PU_EN1 | Q4 TR2 → EN_PU1 → Q3.2 | DDD-012 |
+| IO22 | 17 | `f_turbo_mcu` | U21 SN74LVC1G17 Y, P2.4 | PCNT |
+| IO23 | 18 | PU_EN2 | Q5 TR1 → EN_PU2 → Q3.3 | DDD-012 |
+| IO24 | 19 | SPI.MOSI | U5, U8 ADC128S052, U10 | GPIO matrix |
+| IO25 | 20 | SPI.SCK | U5, U8, U10 | GPIO matrix |
+| IO33 / IO34 | 13 / 14 | ESP-USB_N / _P | J2 USB-C via R8 / R6 22 Ω | USB Serial/JTAG (flash, console, debug) |
+| IO35 | 12 | `f_eng_mcu` | U24 SN74LVC1G17 Y | PCNT |
+| IO36 | 21 | SPI.MISO | U5, U8, U10 | **VDD_SPI strap: never pull low**; all CS have pull-ups |
+| IO37 | 22 | SPI.CS1 | U8 ADC128S052 nCS, R49 10 k pull-up | JTAG-source strap (ignored, eFuse unburnt) |
+| IO38 | 23 | CANtx | U3 TJA1051 TXD | CAN FD controller 1 |
+| IO39 | 24 | CANrx | U3 TJA1051 RXD | |
+| IO40 | 25 | WLED0 | D1 DI (WS2812B chain D1–D8) | RMT |
+| IO42 | 28 | keepalive | R42 10 k → D17 (power hold) | |
+| IO43 | 29 | CANtx2 | U12 TJA1051 TXD | CAN FD controller 2 ([DDD-011](decisions/DDD-011-esp32-s31-module.md)) |
+| IO44 | 30 | CANrx2 | U12 TJA1051 RXD | |
+| IO45 | 31 | Mot.DIR | U6 DRV8874 PH/IN2 | |
+| IO46 | 32 | Mot.nFAULT | U6 nFAULT, R17 10 k pull-up | |
+| IO47 | 33 | Mot.nSLEEP | U6 nSLEEP | DRV8874 pulls down internally |
+| IO54 | 34 | Mot.PWM | U6 EN/IN1 | LEDC / MCPWM |
+| IO55 | 35 | PU_EN3 | Q5 TR2 → EN_PU3 → Q3.4 | DDD-012 |
+| IO56 | 38 | PU_EN4 | Q6 TR1 → EN_PU4 → Q3.5 | DDD-012 |
+| IO57 | 39 | `KL15_det` | R50 100 k / R51 33.2 k divider, D25 BAT54S clamp, C24 | ADC2_CH3_P (works with Wi-Fi on) or digital |
+| IO58 / IO59 | 37 / 36 | TXD0 / RXD0 | P1 header (3-pin, pin 3 = GND) | UART0, ROM log at boot |
+| IO60 | 26 | — | open | boot strap (internal pull-up) |
+| IO61 | 27 | ESP-BOOT0 | SW_BOOT1, R3 10 k pull-up | boot strap, boot button |
 
-| Signal | GPIO | Pad | S31 | Goes to | Note |
-|---|---|---:|---|---|---|
-| ESP-RESET | EN | 3 | EN | SW_RESET1, R7 10 k + C8 1 µF | |
-| `TC FLT` | IO4 | 4 | IO2 | U5 MAX31856 nFAULT | open drain, enable internal pull-up |
-| `ST_OUT1` | IO5 | 5 | IO3 | U19 BTS452 ST, R29 10 k pull-up | |
-| `EN_OUT1` | IO6 | 6 | IO4 | U19 BTS452 IN, R54 100 k pull-down | LEDC-capable for PWM; glitches only low at power-up (switch stays off) |
-| `buck_pg` | IO7 | 7 | IO5 | U13 LM5164 PGOOD, R21 10 k pull-up | |
-| SPI.CS2 | IO15 | 8 | IO0 | U10 W25Q128 nCS, R47 10 k pull-up | no 32 kHz crystal fitted |
-| SPI.CS3 | IO16 | 9 | IO1 | U5 MAX31856 nCS, R48 10 k pull-up | |
-| I2C.SDA | IO17 | 10 | IO6 | U1, U2 TMP100, U7 MCP4725, U9 PCA9538, U15, U17, U20 INA226 | R16 2.49 k pull-up |
-| I2C.SCL | IO18 | 11 | IO7 | same | R15 2.49 k pull-up |
-| `f_eng_mcu` | IO8 | 12 | IO35 | U24 SN74LVC1G17 Y (engine-speed conditioner) | PCNT |
-| ESP-USB_N / _P | IO19 / IO20 | 13 / 14 | IO33 / IO34 | J2 USB-C via R8 / R6 22 Ω | native USB (flash, console, JTAG) |
-| `f_turbo_mcu` | IO9 | 17 | IO22 | U21 SN74LVC1G17 Y (turbo-speed conditioner), P2.4 | PCNT |
-| SPI.MOSI | IO11 | 19 | IO24 | U4 MCP2518FD, U5, U8 ADC128S052, U10 | FSPID IO MUX pin |
-| SPI.SCK | IO12 | 20 | IO25 | U4, U5, U8, U10 | FSPICLK IO MUX pin |
-| SPI.MISO | IO13 | 21 | IO36 | U4, U5, U8, U10 | FSPIQ IO MUX pin |
-| SPI.CS1 | IO14 | 22 | IO37 | U8 ADC128S052 nCS, R49 10 k pull-up | |
-| CANtx | IO21 | 23 | IO38 | U3 TJA1051 TXD | glitch-free pin, no dominant bit at power-up |
-| CANrx | IO47 | 24 | IO39 | U3 TJA1051 RXD | |
-| WLED0 | IO48 | 25 | IO40 | D1 DI (WS2812B chain D1–D8) | RMT |
-| ESP-BOOT0 | IO0 | 27 | IO61 | SW_BOOT1, R3 10 k pull-up | strapping, boot button |
-| keepalive | IO35 | 28 | IO42 | R42 10 k → power hold (see power tree) | glitch-free |
-| SPI.CS4 | IO36 | 29 | IO43 (CAN2 TX) | U4 MCP2518FD nCS, R58 10 k pull-up | CAN 2 ([DDD-010](decisions/DDD-010-second-can-variant.md)) |
-| can2_nInt | IO37 | 30 | IO44 (CAN2 RX) | U4 MCP2518FD nINT, R57 10 k pull-up | CAN 2 |
-| Mot.DIR | IO38 | 31 | IO45 | U6 DRV8874 PH/IN2 | glitch-free |
-| Mot.nFAULT | IO39 | 32 | IO46 | U6 nFAULT, R17 10 k pull-up | |
-| Mot.nSLEEP | IO40 | 33 | IO47 | U6 nSLEEP | glitch-free; DRV8874 pulls down internally |
-| Mot.PWM | IO41 | 34 | IO54 | U6 EN/IN1 | glitch-free; LEDC/MCPWM |
-| can2_clk | IO42 | 35 | IO55 (spare) | R14 22 Ω → U4 OSC1 | CAN 2, LEDC clock (20 MHz default); Y1 40 MHz osc is the alternative |
-| RXD0 / TXD0 | IO44 / IO43 | 36 / 37 | U0RXD / U0TXD | P1 header | fallback console / programming |
-| `TC_RDY` | IO2 | 38 | IO56 | U5 MAX31856 nDRDY | |
-| `KL15_det` | IO1 | 39 | IO57 | R50 100 k / R51 33.2 k divider from KL15, D25 BAT54S clamp, C24 100 nF | ADC1_CH0 (or digital) |
-
-Unused: IO10 (ADC1 spare), IO3, IO45, IO46 (strapping, leave unconnected). The S3 has no free glitch-free pin left.
+Not connected: inner pads 42–61 (IO8–19, USB HS, IO48–53). Spare: pad 4 (IO2, on TP1).
+Removed with DDD-011/012: U4 MCP2518FD, Y1, U9 PCA9538, MAX31856 FAULT/DRDY lines (U5 pins 13/7 open).
 
 DRV8874 IPROPI is read by the external ADC (`AIN8`), not by the ESP32.
 
-## Pin rules (why it looks like this)
+## Pin rules (S31)
 
-- Never use IO0 (boot), IO3 (JTAG strap), IO45/IO46 (must be low at boot), IO19/IO20 (USB),
-  IO43/IO44 (UART0, toggles at boot).
-- Analog on ESP pins only via **ADC1** (IO1, IO2, IO4–IO10); ADC2 does not work while Wi-Fi is on.
-  All GPIO ports land on ADC1 pins.
-- Outputs that must not twitch at power-up use the glitch-free pins IO21, IO35–IO42, IO47, IO48.
-  IO1–IO17 glitch low for ~60 µs, IO18 low and high.
-- IO35–IO37 are free on N16R2 (only octal-PSRAM variants use them).
-- Full pad table: `analysis/esp32-s3-wroom-1-n16r2-io-table.md` (project files).
+- Straps: IO61 (boot, pull-up + button), IO60 (boot / ROM log, leave open), IO36 (VDD_SPI, never low at reset),
+  IO37 (JTAG source, only with eFuse). Latched ≥ 3 ms after EN rises.
+- USB Serial/JTAG on IO33/IO34; UART0 on IO58 (TX) / IO59 (RX) toggles at boot.
+- IO20–25 are in the VDDPST_SD domain: 3.3 V by default, do not switch it to 1.8 V in firmware.
+- No power-up glitch table is published for the S31; all used GPIOs are high-Z without pull at reset.
+  Measure keepalive, CAN TX, EN_OUT1, motor pins and PU_EN at power-up on the first board.
+- Details: [DDD-011](decisions/DDD-011-esp32-s31-module.md), "Strapping and power-up state".
+
+## Firmware to-dos
+
+- TWAI/CAN FD: controller 1 on IO38/39, **controller 2 on IO43/IO44**; confirm the ESP-IDF CAN FD driver for both.
+- PU_EN0…4: **ESP high = pull-up on** (inverted vs. the old PCA9538), all off at reset.
+- MAX31856: no FAULT/DRDY; poll and burst-read result + fault status register ([DDD-012](decisions/DDD-012-pu-en-direct-drive.md)).
+- PCA9538 (I²C 0x70) no longer on the bus.
 
 ## Open points (doc ↔ file, per AGENTS.md §1)
 
 1. ~~Turbo speed bypasses the conditioner~~ — resolved by 2026-12-27: IO9 = `f_turbo_mcu` = U21 74LVC1G17 Y.
-2. ~~TCA9539 on a separate I²C net~~ — resolved by 2026-12-27: the PU-en expander is now U9 PCA9538 on the main I²C bus.
+2. ~~TCA9539 on a separate I²C net~~ — resolved by 2026-12-27 (U9 PCA9538), then removed 2026-12-28 by [DDD-012](decisions/DDD-012-pu-en-direct-drive.md).
 3. ~~WS2812B on 5 V with 3.3 V data (VIH = 0.7 × VDD) marginal~~ — closed 2026-12-26 by Luke: the WS2812B variant used accepts 3 V data minimum (as relayed in the project thread; datasheet not re-read here).
 4. ~~`EN_OUT1` has no pull-down~~ — resolved by 2026-12-27: R54 100 k to GND.
 5. ~~keepalive pin missing from this table~~ — resolved 2026-12-27.
-
-## ESP32-S31-WROOM-1 on the same footprint
-
-Now the rev A module per [DDD-011](decisions/DDD-011-esp32-s31-module.md); footprint check in [DDD-010](decisions/DDD-010-second-can-variant.md), "Rev B candidate". The S31-WROOM-1 has the same 18 × 25.5 mm
-outline, pads 1–40 and EPAD as the S3-WROOM-1; only the GPIO numbers behind each pad change (firmware remap).
 
 ## Files
 
