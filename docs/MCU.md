@@ -66,8 +66,7 @@ DRV8874 IPROPI is read by the external ADC (`AIN8`), not by the ESP32.
 
 1. ~~Turbo speed bypasses the conditioner~~ — resolved by 2026-12-27: IO9 = `f_turbo_mcu` = U21 74LVC1G17 Y.
 2. ~~TCA9539 on a separate I²C net~~ — resolved by 2026-12-27: the PU-en expander is now U9 PCA9538 on the main I²C bus.
-3. WS2812B on 5 V with 3.3 V data: VIH = 0.7 × VDD = 3.5 V, so the drive is marginal.
-   A level shifter (e.g. 74AHCT1G125) would make it reliable. (Not re-checked 2026-12-27.)
+3. ~~WS2812B on 5 V with 3.3 V data (VIH = 0.7 × VDD) marginal~~ — closed 2026-12-26 by Luke: the WS2812B variant used accepts 3 V data minimum (as relayed in the project thread; datasheet not re-read here).
 4. ~~`EN_OUT1` has no pull-down~~ — resolved by 2026-12-27: R54 100 k to GND.
 5. ~~keepalive pin missing from this table~~ — resolved 2026-12-27.
 
