@@ -177,7 +177,9 @@ Not the ESP32-S31-WROOM-3: that one is 22 × 30 mm with 99 pins and does not fit
 
 - Boot: S31 boot mode = GPIO61 / GPIO60 (Table 3-3): 1/x = SPI boot, 0/1 = Joint Download, 0/0 invalid.
   Pad 26 is unconnected and GPIO60 has a weak pull-up, so SW_BOOT1 on pad 27 works as before.
-- VDD_SPI strap (GPIO36 = pad 21 = SPI.MISO): high → 3.3 V flash supply; the module pulls IO36 up internally.
+- VDD_SPI strap (GPIO36 = pad 21 = SPI.MISO): high → 3.3 V, low → 1.8 V VDD_SPI (unless an eFuse overrides); the module
+  pulls IO36 up internally. The module datasheet does not state the flash voltage per ordering code (see DDD-011).
+  Pad 21 must be high or undriven at reset, never pulled low.
   No SPI slave drives MISO during reset because every CS has a pull-up (R47, R48, R49, R58). **Keep those pull-ups.**
 - Power-up state: the S31 datasheet lists no pull-up/down at reset for GPIO2–5, 35, 38–47, 54–57 (inputs,
   high-Z), so keepalive (IO42), CANtx (IO38, TJA1051 TXD has an internal pull-up → recessive) and EN_OUT1

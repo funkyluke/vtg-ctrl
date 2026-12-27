@@ -47,7 +47,8 @@
 6. **Variants** (state after "ERC Fixes", bbcba62): `VTG` keeps R61, R62, L2, P2, P1 DNP; the Y1 and C68 entries
    go. `eTurbo` reduces to R59, R60, L2 DNP; the Y1, C68 and C64 (Kind=0) entries go with the parts.
 7. **Keep** the CS pull-ups R47 (CS2), R48 (CS3), R49 (CS1): pad 21 = GPIO36 is the S31's VDD_SPI strap and must
-   read high at reset, so no SPI slave may drive MISO then (the module pulls IO36 up internally).
+   be high or undriven at reset (hold ≥ 3 ms after EN), so no SPI slave may drive MISO then. **Never pull pad 21
+   low.** See "VDD_SPI / flash voltage" below.
 8. **Boot button** stays on pad 27 (GPIO61 = boot strap; pad 26 = GPIO60 stays unconnected, internal pull-up →
    button low = Joint Download mode, S31 datasheet Table 3-3).
 9. **USB** stays on pads 13/14 (GPIO33/34 = USB Serial/JTAG D−/D+, same polarity as the S3).
@@ -100,8 +101,17 @@ they become normal GPIOs.
 |---|---:|---|---|---|---|
 | GPIO61 | 27 | ESP-BOOT0 | weak pull-up (1) | boot mode with GPIO60: 1/x = SPI boot, 0/1 = Joint Download (USB-Serial-JTAG / USB-OTG / UART), 0/0 invalid | R3 10 k pull-up + SW_BOOT1 to GND ✓ |
 | GPIO60 | 26 | — (NC) | weak pull-up (1) | boot mode (with GPIO61), UART0 ROM message printing | open → 1 ✓ (ROM log on TXD0 at boot, as on the S3) |
-| GPIO36 | 21 | SPI.MISO | floating on the chip, **pulled up inside the module** | VDD_SPI voltage: 1 = 3.3 V (eFuses unburnt) | MISO undriven for ≥ 3 ms after EN because all CS lines have pull-ups (R47/R48/R49) ✓ |
+| GPIO36 | 21 | SPI.MISO | floating on the chip, **pulled up inside the module** | VDD_SPI voltage: 1 = 3.3 V, 0 = 1.8 V (unless EFUSE_PMU_FLASH_POWER_SEL_EN is burnt) | MISO undriven for ≥ 3 ms after EN because all CS lines have pull-ups (R47/R48/R49) ✓ |
 | GPIO37 | 22 | SPI.CS1 | floating | JTAG source, **only if EFUSE_JTAG_SEL_ENABLE = 1** | ignored (eFuses unburnt); R49 pulls it high anyway ✓ |
+
+**VDD_SPI / flash voltage.** The S31-WROOM-1 datasheet v0.5 does **not** state the flash voltage per ordering code
+and does not define the "V" suffix: Table 6-10 lists flash specs for both 1.8 V and 3.3 V parts; only the PSRAM is
+fixed at 1.8 V (in-package, Table 6-11). On the chip, GPIO36 high = 3.3 V VDD_SPI, low = 1.8 V, unless
+EFUSE_PMU_FLASH_POWER_SEL_EN is burnt (then the eFuse decides). The module pulls IO36 up internally (Table 3-1,
+note 2), which implies 3.3 V flash or a factory eFuse that overrides the strap. Either way pad 21 must be high or
+undriven at reset: our board leaves it undriven (CS pull-ups R47/R48/R49 keep every SPI slave off MISO). The outer
+pads are unaffected either way (VDDPST_3/4 = 3.3 V). **Verify on the first board** with `espefuse.py summary`
+(FLASH_POWER_SEL bits) and confirm the flash voltage of the N16R16V with Espressif or the distributor.
 
 **Power-up pin state** (Table 2-1, "At Reset / After Reset"): every GPIO we use as an output is **high-Z with no
 internal pull** at reset and input-only (IE) after reset, until firmware configures it: GPIO2–5, GPIO22/24/25
