@@ -1,6 +1,6 @@
 # MCU
 
-> Pinning read back from `MCU.SchDoc` on 2026-12-12 (saved 23:32 CET) with altium-monkey.
+> Pinning read back from the project netlist on 2026-12-27 (commit 329501b, altium-monkey on copies; earlier table: 2026-12-12).
 > Rationale: `drafts/MCU-pin-assignment.md` in the project files (proposal that this pinning follows).
 
 ## Role
@@ -15,39 +15,39 @@ PCB antenna). MOD1A = power, MOD1B = IO.
 
 | Signal | GPIO | Pad | Goes to | Note |
 |---|---|---:|---|---|
-| ESP-BOOT0 | IO0 | 27 | SW_BOOT1, R3 10 k pull-up | strapping, boot button |
-| GPIO1 port → `f_turbo` | IO2 | 38 | turbo-speed input | ADC1_CH1. **See open point 1** |
-| GPIO2 port → `TC_RDY` | IO4 | 4 | U5 MAX31856 nDRDY | ADC1_CH3 |
-| GPIO3 port → `TC FLT` | IO5 | 5 | U5 MAX31856 nFAULT | open drain, enable internal pull-up |
-| GPIO4 port → `ST_OUT1` | IO6 | 6 | U19 BTS452 ST | R29 10 k to 3V3 |
-| GPIO5 port → `EN_OUT1` | IO7 | 7 | U19 BTS452 IN | glitches only low at power-up (keeps switch off) |
-| GPIO6 port → `buck_pg` | IO8 | 12 | U13 LM5164 PGOOD | R21 10 k to 3V3 |
-| GPIO7 port | IO9 | 17 | — | spare, ADC1_CH8 |
-| SPI.MOSI | IO11 | 19 | U8, U9 ADC128S052, U5 | FSPID IO MUX pin |
-| SPI.SCK | IO12 | 20 | U8, U9, U5 | FSPICLK IO MUX pin |
-| SPI.MISO | IO13 | 21 | U8, U9, U5 | FSPIQ IO MUX pin |
-| SPI.CS1 | IO14 | 22 | U8 ADC128S052 | |
-| SPI.CS2 | IO15 | 8 | U9 ADC128S052 | no 32 kHz crystal fitted |
-| SPI.CS3 | IO16 | 9 | U5 MAX31856 | |
-| I2C.SDA | IO17 | 10 | U1, U2 TMP100, U7 MCP4725, U15, U17, U20 INA226 | R16 2.49 k pull-up |
+| ESP-RESET | EN | 3 | SW_RESET1, R7 10 k + C8 1 µF | |
+| `TC FLT` | IO4 | 4 | U5 MAX31856 nFAULT | open drain, enable internal pull-up |
+| `ST_OUT1` | IO5 | 5 | U19 BTS452 ST, R29 10 k pull-up | |
+| `EN_OUT1` | IO6 | 6 | U19 BTS452 IN, R54 100 k pull-down | LEDC-capable for PWM; glitches only low at power-up (switch stays off) |
+| `buck_pg` | IO7 | 7 | U13 LM5164 PGOOD, R21 10 k pull-up | |
+| SPI.CS2 | IO15 | 8 | U10 W25Q128 nCS, R47 10 k pull-up | no 32 kHz crystal fitted |
+| SPI.CS3 | IO16 | 9 | U5 MAX31856 nCS, R48 10 k pull-up | |
+| I2C.SDA | IO17 | 10 | U1, U2 TMP100, U7 MCP4725, U9 PCA9538, U15, U17, U20 INA226 | R16 2.49 k pull-up |
 | I2C.SCL | IO18 | 11 | same | R15 2.49 k pull-up |
+| `f_eng_mcu` | IO8 | 12 | U24 SN74LVC1G17 Y (engine-speed conditioner) | PCNT |
 | ESP-USB_N / _P | IO19 / IO20 | 13 / 14 | J2 USB-C via R8 / R6 22 Ω | native USB (flash, console, JTAG) |
+| `f_turbo_mcu` | IO9 | 17 | U21 SN74LVC1G17 Y (turbo-speed conditioner), P2.4 | PCNT |
+| SPI.MOSI | IO11 | 19 | U4 MCP2518FD, U5, U8 ADC128S052, U10 | FSPID IO MUX pin |
+| SPI.SCK | IO12 | 20 | U4, U5, U8, U10 | FSPICLK IO MUX pin |
+| SPI.MISO | IO13 | 21 | U4, U5, U8, U10 | FSPIQ IO MUX pin |
+| SPI.CS1 | IO14 | 22 | U8 ADC128S052 nCS, R49 10 k pull-up | |
 | CANtx | IO21 | 23 | U3 TJA1051 TXD | glitch-free pin, no dominant bit at power-up |
 | CANrx | IO47 | 24 | U3 TJA1051 RXD | |
 | WLED0 | IO48 | 25 | D1 DI (WS2812B chain D1–D8) | RMT |
-| Mot.DIR | IO38 | 31 | U6 DRV8874 PH/IN2 | glitch-free |
-| Mot.nFAULT | IO39 | 32 | U6 nFAULT | R17 10 k to 3V3 |
-| Mot.nSLEEP | IO40 | 33 | U6 nSLEEP | glitch-free; DRV8874 pulls down internally |
-| Mot.PWM | IO41 | 34 | U6 EN/IN1 | glitch-free; LEDC/MCPWM |
-| RXD0 / TXD0 | IO44 / IO43 | 36 / 37 | P1 header | fallback console / programming |
-| ESP-RESET | EN | 3 | SW_RESET1, R7 10 k + C8 | |
-| keepalive | IO35 | 28 | net `keepalive` (power hold, see power tree) | row added 2026-12-27 from netlist |
+| ESP-BOOT0 | IO0 | 27 | SW_BOOT1, R3 10 k pull-up | strapping, boot button |
+| keepalive | IO35 | 28 | R42 10 k → power hold (see power tree) | glitch-free |
 | SPI.CS4 | IO36 | 29 | U4 MCP2518FD nCS, R58 10 k pull-up | CAN 2 ([DDD-010](decisions/DDD-010-second-can-variant.md)) |
 | can2_nInt | IO37 | 30 | U4 MCP2518FD nINT, R57 10 k pull-up | CAN 2 |
+| Mot.DIR | IO38 | 31 | U6 DRV8874 PH/IN2 | glitch-free |
+| Mot.nFAULT | IO39 | 32 | U6 nFAULT, R17 10 k pull-up | |
+| Mot.nSLEEP | IO40 | 33 | U6 nSLEEP | glitch-free; DRV8874 pulls down internally |
+| Mot.PWM | IO41 | 34 | U6 EN/IN1 | glitch-free; LEDC/MCPWM |
 | can2_clk | IO42 | 35 | R14 22 Ω → U4 OSC1 | CAN 2, LEDC clock (20 MHz default); Y1 40 MHz osc is the alternative |
+| RXD0 / TXD0 | IO44 / IO43 | 36 / 37 | P1 header | fallback console / programming |
+| `TC_RDY` | IO2 | 38 | U5 MAX31856 nDRDY | |
+| `KL15_det` | IO1 | 39 | R50 100 k / R51 33.2 k divider from KL15, D25 BAT54S clamp, C24 100 nF | ADC1_CH0 (or digital) |
 
-Unused: IO1, IO10 (ADC1 spares),
-IO3, IO45, IO46 (strapping, leave unconnected).
+Unused: IO10 (ADC1 spare), IO3, IO45, IO46 (strapping, leave unconnected). The S3 has no free glitch-free pin left.
 
 DRV8874 IPROPI is read by the external ADC (`AIN8`), not by the ESP32.
 
@@ -64,16 +64,17 @@ DRV8874 IPROPI is read by the external ADC (`AIN8`), not by the ESP32.
 
 ## Open points (doc ↔ file, per AGENTS.md §1)
 
-1. **Turbo speed bypasses the conditioner.** IO2 is on net `f_turbo` = DTM13 X1 pin 2.3 + D16,
-   i.e. the raw sensor line. The Turbospeed sheet's output (U21 SN74LVC1G17 Y, `NetU21_4`)
-   and its input (R30 pin 1) are not connected to anything. The GPIO1 port should carry the
-   74LVC1G17 output instead (see [Turbospeed](Turbospeed.md)).
-2. **TCA9539 (U12, ADC sheet) is on a separate `I2C.SDA/SCL` net** that does not join the main
-   bus, so the PU-en expander is not reachable yet. (Parser result; confirm with an Altium compile.)
+1. ~~Turbo speed bypasses the conditioner~~ — resolved by 2026-12-27: IO9 = `f_turbo_mcu` = U21 74LVC1G17 Y.
+2. ~~TCA9539 on a separate I²C net~~ — resolved by 2026-12-27: the PU-en expander is now U9 PCA9538 on the main I²C bus.
 3. WS2812B on 5 V with 3.3 V data: VIH = 0.7 × VDD = 3.5 V, so the drive is marginal.
-   A level shifter (e.g. 74AHCT1G125) would make it reliable.
-4. `EN_OUT1` has no pull-down (only U19 IN and IO7 on the net). Add one (e.g. 10–47 k) so the BTS452 stays off while IO7 floats during boot.
-5. ~~keepalive pin missing from this table~~ — resolved 2026-12-27: IO35 = `keepalive` in the netlist, row added.
+   A level shifter (e.g. 74AHCT1G125) would make it reliable. (Not re-checked 2026-12-27.)
+4. ~~`EN_OUT1` has no pull-down~~ — resolved by 2026-12-27: R54 100 k to GND.
+5. ~~keepalive pin missing from this table~~ — resolved 2026-12-27.
+
+## Rev B option: ESP32-S31-WROOM-1 on the same footprint
+
+See [DDD-010](decisions/DDD-010-second-can-variant.md), "Rev B candidate". The S31-WROOM-1 has the same 18 × 25.5 mm
+outline, pads 1–40 and EPAD as the S3-WROOM-1; only the GPIO numbers behind each pad change (firmware remap).
 
 ## Files
 
