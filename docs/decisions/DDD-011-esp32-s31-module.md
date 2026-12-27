@@ -86,7 +86,7 @@ centre, columns 2.6 mm left/right, about 6 × 5.2 mm overall), also after the GN
 | 31 / 32 / 33 | Mot.DIR / nFAULT / nSLEEP | GPIO45 / GPIO46 / GPIO47 | |
 | 34 | Mot.PWM | GPIO54 | LEDC / MCPWM |
 | 35 | spare | GPIO55 | |
-| 36 / 37 | RXD0 / TXD0 | GPIO58 / GPIO59 (UART0) | P1 header |
+| 36 / 37 | RXD0 / TXD0 | GPIO59 / GPIO58 (UART0) | P1 header |
 | 38 | TC_RDY | GPIO56 | input |
 | 39 | KL15_det | GPIO57 | ADC2_CH3_P (ADC2 works with Wi-Fi on) |
 
@@ -116,7 +116,7 @@ pads are unaffected either way (VDDPST_3/4 = 3.3 V). **Verify on the first board
 **Power-up pin state** (Table 2-1, "At Reset / After Reset"): every GPIO we use as an output is **high-Z with no
 internal pull** at reset and input-only (IE) after reset, until firmware configures it: GPIO2–5, GPIO22/24/25
 (SDIO-domain pins, 3.3 V by default), GPIO35, GPIO38–40, GPIO42–47, GPIO54–57. Exceptions: GPIO33/34 (USB
-pull-up, USB function on by default), GPIO60/61 (weak pull-up), GPIO59 = TXD0 (ROM log).
+pull-up, USB function on by default), GPIO60/61 (weak pull-up), GPIO58 = TXD0 (ROM log).
 
 **Glitches:** the S31 datasheet v0.6 (and the TRM text) contains **no "IO pins with glitches" table**, unlike the
 S3 datasheet (IO1–IO17 low for ~60 µs, IO18 low and high). The table above suggests no driven state at reset,

@@ -169,7 +169,7 @@ Not the ESP32-S31-WROOM-3: that one is 22 × 30 mm with 99 pins and does not fit
 | 31 / 32 / 33 | Mot.DIR / nFAULT / nSLEEP | IO38 / IO39 / IO40 | IO45 / IO46 / IO47 | |
 | 34 | Mot.PWM | IO41 | IO54 | JTAG pin (MTDO) by name; plain GPIO with USB-JTAG |
 | 35 | can2_clk | IO42 | IO55 | JTAG pin (MTCK) by name |
-| 36 / 37 | RXD0 / TXD0 | U0RXD / U0TXD | U0RXD / U0TXD (GPIO58/59) | same |
+| 36 / 37 | RXD0 / TXD0 | U0RXD / U0TXD | U0RXD / U0TXD (GPIO59/58) | same |
 | 38 | TC_RDY | IO2 | IO56 | JTAG pin (MTDI) by name |
 | 39 | KL15_det | IO1 | IO57 | ADC2_CH3_P; S31 ADC2 works with Wi-Fi on (datasheet v0.6) |
 
